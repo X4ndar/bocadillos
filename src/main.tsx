@@ -20,7 +20,8 @@ const PAGES = [
 function App() {
   const { state, online, send } = useAppState()
   const path = usePath()
-  const [asking, setAsking] = useState(false)
+  const [asking, setAsking] = useState<'welcome' | 'asked' | null>(null)
+  const greeted = useRef(false)
   const afterName = useRef<(() => void) | undefined>(undefined)
 
   const page = path.startsWith('/historique') ? '/historique' : path.startsWith('/admin') ? '/admin' : '/'
@@ -28,9 +29,20 @@ function App() {
     document.title = page === '/' ? 'Bocadillos du bureau' : `${PAGES.find((p) => p.href === page)!.label} | Bocadillos du bureau`
   }, [page])
 
+  // A computer without a name is here for the first time: ask right away, once per visit.
+  useEffect(() => {
+    if (!state || greeted.current) return
+    greeted.current = true
+    if (!state.me) setAsking('welcome')
+  }, [state])
+
+  // Another tab may have just answered for this computer.
+  const meId = state?.me?.id
+  useEffect(() => setAsking(null), [meId])
+
   const askName = (then?: () => void) => {
     afterName.current = then
-    setAsking(true)
+    setAsking('asked')
   }
 
   return (
@@ -69,10 +81,11 @@ function App() {
         <NameDialog
           state={state}
           send={send}
-          open={asking}
-          onClose={() => setAsking(false)}
+          open={asking !== null}
+          welcome={asking === 'welcome'}
+          onClose={() => setAsking(null)}
           onChosen={() => {
-            setAsking(false)
+            setAsking(null)
             afterName.current?.()
             afterName.current = undefined
           }}

@@ -15,6 +15,9 @@ One computer in the office runs the app. It needs [Node.js](https://nodejs.org)
 3. Send colleagues the link marked "Pour les collègues". If there are several,
    pick the one for the network they are on.
 
+After updating the files, delete the `dist` folder before starting, so the page
+is rebuilt.
+
 ### If colleagues cannot open the link
 
 Windows blocks incoming connections by default. Open PowerShell **as
@@ -47,8 +50,9 @@ Firewall with Advanced Security", under Inbound Rules.
 
 ## Each day
 
-1. Colleagues open the link, pick their name and add items. Amounts are
-   estimates while the order is open.
+1. Colleagues open the link and add items. The first time, the app asks for
+   their name and remembers it for that computer. Amounts are estimates while
+   the order is open.
 2. The admin opens **Admin** and chooses **Clôturer la commande**. Nobody can
    order or change anything after that.
 3. **Copier la commande** copies the complete order, ready to paste to the
@@ -68,6 +72,9 @@ Prices, menu items, supplements, removable ingredients and the delivery fee are 
   ordered alone.
 - A price change updates today's open order. Closed and past orders keep theirs.
 - Names are not protected by a password: anyone can pick any name.
+- The name is remembered per browser and per link. Another browser, or a new
+  address for the computer running the app, asks once more; people who have
+  already ordered can then pick their name from the list.
 - A forgotten admin code can be replaced only on the computer running the app.
 
 ## Data and backup

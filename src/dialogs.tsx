@@ -5,7 +5,15 @@ import { RequestError, type Send } from './api.ts'
 import { Modal } from './ui.tsx'
 
 /** Asks who is ordering. A name already in use is confirmed, never merged silently. */
-export function NameDialog(props: { state: AppState; send: Send; open: boolean; onClose: () => void; onChosen: () => void }) {
+export function NameDialog(props: {
+  state: AppState
+  send: Send
+  open: boolean
+  /** Opened by itself on this computer's first visit. */
+  welcome: boolean
+  onClose: () => void
+  onChosen: () => void
+}) {
   const { state, send } = props
   const [name, setName] = useState('')
   const [error, setError] = useState('')
@@ -57,7 +65,7 @@ export function NameDialog(props: { state: AppState; send: Send; open: boolean; 
     <Modal
       open={props.open}
       onClose={close}
-      title="Qui commande ?"
+      title={props.welcome ? 'Bienvenue ! Qui utilise cet ordinateur ?' : 'Qui commande ?'}
       description="Votre nom apparaît sur la commande. Cet ordinateur s’en souviendra."
     >
       <form
@@ -79,7 +87,7 @@ export function NameDialog(props: { state: AppState; send: Send; open: boolean; 
         </label>
         {error && <p id="name-error" className="field-error" role="alert">{error}</p>}
         <div className="modal-actions">
-          <button type="button" className="button quiet" onClick={close}>Annuler</button>
+          <button type="button" className="button quiet" onClick={close}>{props.welcome ? 'Plus tard' : 'Annuler'}</button>
           <button type="submit" className="button" disabled={busy}>Continuer</button>
         </div>
       </form>
