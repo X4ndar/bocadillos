@@ -13,7 +13,7 @@ const app = createApp({
 app.server.on('error', (error: NodeJS.ErrnoException) => {
   if (error.code === 'EADDRINUSE') {
     console.error(`\n  L’application tourne déjà, ou le port ${port} est occupé.\n  Ouvrez http://localhost:${port} pour vérifier.\n`)
-    process.exit(1)
+    process.exit(2) // start.cmd restarts the app after any other error
   }
   throw error
 })

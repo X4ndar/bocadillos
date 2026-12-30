@@ -4,55 +4,87 @@ One page on the office network where everyone orders their bocadillo, the admin
 closes the day's order, and each person sees what they pay with delivery split
 per person.
 
-## Start it
+## Install it on an office computer
 
-One computer in the office runs the app. It needs [Node.js](https://nodejs.org)
-24 or newer.
+One computer in the office runs the app, and everyone else only opens a link.
+Choose one that stays on during ordering hours. It needs
+[Node.js](https://nodejs.org) 24 or newer and [Git](https://git-scm.com).
 
-1. Double-click `start.cmd`. Keep the window open while people order.
-2. The window lists the links. Open `http://localhost:3000/admin` on this
-   computer and choose the admin code.
-3. Send colleagues the link marked "Pour les collègues". If there are several,
-   pick the one for the network they are on.
+1. Get the app. In PowerShell:
 
-After updating the files, delete the `dist` folder before starting, so the page
-is rebuilt.
+   ```powershell
+   git clone https://github.com/X4ndar/bocadillos.git "$HOME\bocadillos"
+   ```
 
-### If colleagues cannot open the link
+2. Open that folder and double-click `start.cmd`. The first start takes a
+   minute. Keep the window open; it can be minimised.
+3. Open `http://localhost:3000/admin` on this computer and choose the admin
+   code.
+4. Double-click `autostart.cmd`, so the app comes back by itself when this
+   person signs in to Windows, for example after an update.
+5. Stop the computer from sleeping while it is plugged in:
 
-First check that they are on the same network as this computer. Run `ipconfig`
-on both: the IPv4 addresses should start with the same three numbers, for
-example `172.16.60`. A computer on Wi-Fi may be on a different network from one
-on a cable. If this computer joins several networks, `start.cmd` lists a link
-for each.
+   ```powershell
+   powercfg /change standby-timeout-ac 0
+   ```
 
-Windows blocks incoming connections by default. Open PowerShell **as
-administrator** on the computer running the app and run:
+6. Let colleagues in. Open PowerShell **as administrator** and run:
 
-```powershell
-New-NetFirewallRule -DisplayName "Bocadillos du bureau" -Direction Inbound -Protocol TCP -LocalPort 3000 -RemoteAddress LocalSubnet -Action Allow
-```
+   ```powershell
+   New-NetFirewallRule -DisplayName "Bocadillos du bureau" -Direction Inbound -Protocol TCP -LocalPort 3000 -RemoteAddress 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16 -Action Allow
+   ```
 
-This opens port 3000 only, and only to computers on the same local network. To
-undo it:
+   This opens port 3000 only, and only to private network addresses, never to
+   the internet. To undo it:
 
-```powershell
-Remove-NetFirewallRule -DisplayName "Bocadillos du bureau"
-```
+   ```powershell
+   Remove-NetFirewallRule -DisplayName "Bocadillos du bureau"
+   ```
+
+7. Send colleagues the link marked "Pour les collègues" in the app's window.
+
+### Move the data from another computer
+
+Close the app on both computers. Copy `data\orders.db` from the old folder to
+the same place in the new one, replacing the file there, then start the app on
+the new computer only. Prices, past orders and the admin code come along.
+Colleagues use the new link and give their name once more.
+
+### Several networks
+
+The office may have a cable network and more than one Wi-Fi. Devices on one
+cannot always reach a computer on another. On each network, open the link once:
+
+- **It opens:** nothing to do.
+- **It keeps loading:** ask whoever manages the network to let that network
+  reach this computer on TCP port 3000. If this computer is itself connected to
+  that network as well, `start.cmd` lists a second link for it.
+
+Ask them to reserve a fixed address for this computer too. Otherwise the link
+changes when the address does.
+
+### If nobody can open the link
 
 If Windows once asked about Node.js and someone chose Cancel, a blocking rule
-for Node.js may exist and wins over this one. Remove it in "Windows Defender
-Firewall with Advanced Security", under Inbound Rules.
+for Node.js may exist and wins over the rule above. Remove it in "Windows
+Defender Firewall with Advanced Security", under Inbound Rules.
+
+### Update it
+
+Double-click `update.cmd`, then close the app's window and open `start.cmd`
+again. Without Git, download the files again, keep the `data` folder, and delete
+the `dist` folder before starting.
 
 ### Good to know
 
-- The app stops when this computer sleeps or shuts down. Open pages say so and
-  recover by themselves.
-- The link can change when the computer gets a new address. The start window
-  always shows the current one.
-- The order's date follows Node.js's own time zone data. On this laptop it runs
-  one hour ahead of Windows for Morocco, so a new day starts at 23:00. Updating
-  Node.js should fix that once its data matches.
+- The app stops when this computer sleeps, shuts down or its Windows session is
+  closed. Locking the session is fine. Open pages say so and recover by
+  themselves.
+- Anyone using this computer can replace the admin code, so lock the session
+  when leaving it.
+- The order's date follows Node.js's own time zone data. For Morocco it can run
+  one hour ahead of Windows, so a new day starts at 23:00. Updating Node.js
+  should fix that once its data matches.
 
 ## Each day
 

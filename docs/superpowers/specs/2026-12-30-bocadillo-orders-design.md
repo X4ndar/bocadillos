@@ -165,7 +165,7 @@ by keyboard, and text meets normal contrast levels.
 
 - Node 24 is installed and includes a database, so there is no database to set
   up. All data is one file that can be copied as a backup.
-- It is a laptop: sleeping or leaving the office stops the app.
+- It runs on one office computer: sleep, shutdown or signing out stops the app.
 - Windows treats its current network as "Public". It already has a rule allowing
   incoming connections to Node there; another computer may need one.
 - Its address is assigned automatically and may change, which would change the
