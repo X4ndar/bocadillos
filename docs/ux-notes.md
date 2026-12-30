@@ -12,7 +12,7 @@ assumption until you try it with real people.
 
 ## Assumptions to check
 
-1. People order from their computer, not their phone. (Phones work too.)
+1. People order from a laptop or a phone; both layouts matter.
 2. A name without a password is acceptable.
 3. The list of removable ingredients covers most requests.
 4. People understand that the amount can still drop until the order closes.

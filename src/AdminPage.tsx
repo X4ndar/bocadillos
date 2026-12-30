@@ -5,6 +5,7 @@ import { CATEGORIES, type AppState, type Category, type MenuItem } from '../shar
 import type { Send } from './api.ts'
 import { DayOrder } from './DayOrder.tsx'
 import { go } from './router.tsx'
+import { SectionNav, sectionId } from './SectionNav.tsx'
 import { Confirm, useAction, useNotify } from './ui.tsx'
 import { CATEGORY_TITLES, clockTime, longDate, plural } from './util.ts'
 
@@ -186,9 +187,10 @@ function MenuTab({ state, send }: { state: AppState; send: Send }) {
   return (
     <div className="menu-admin">
       <p className="hint">Un changement de prix s’applique à la commande ouverte. Les commandes clôturées et passées gardent leurs prix.</p>
+      <SectionNav categories={CATEGORIES} />
       <div className="menu-columns">
         {CATEGORIES.map((category) => (
-          <section key={category} className={`sheet ${category}`}>
+          <section key={category} id={sectionId(category)} tabIndex={-1} className={`sheet ${category}`}>
             <h2>{CATEGORY_TITLES[category]}</h2>
             {category === 'supplements' && <p className="hint">Ajoutés et payés avec un article. Proposés partout sauf avec les boissons et desserts.</p>}
             <ul>
@@ -260,7 +262,7 @@ export function AdminPage({ state, send, tab }: { state: AppState; send: Send; t
     <Tabs.Root value={tab} onValueChange={(next) => go(next === 'carte' ? '/admin/carte' : '/admin')}>
       <div className="page-head">
         <h1>{longDate(state.today)}</h1>
-        <button type="button" className="text-button" onClick={() => run(() => send('POST', '/api/admin/logout'))}>Quitter le mode admin</button>
+        <button type="button" className="text-button" onClick={() => run(() => send('POST', '/api/admin/logout'))}>Quitter<span className="long"> le mode admin</span></button>
       </div>
       <Tabs.List className="tabs" aria-label="Admin">
         <Tabs.Trigger value="jour">Commande du jour</Tabs.Trigger>

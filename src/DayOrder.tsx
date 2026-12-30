@@ -25,7 +25,7 @@ function CopyButton({ day }: { day: DayView }) {
       <button type="button" className="button" onClick={copy}>Copier la commande</button>
       {manual && (
         <label className="field manual-copy">
-          <span>La copie automatique est bloquée. Copiez ce texte avec Ctrl+C.</span>
+          <span>La copie automatique est bloquée. Sélectionnez ce texte et copiez-le.</span>
           <textarea ref={area} readOnly rows={text.split('\n').length} value={text} />
         </label>
       )}

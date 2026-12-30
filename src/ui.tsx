@@ -81,12 +81,14 @@ export function Modal(props: {
   onClose: () => void
   title: string
   description?: string
+  /** On phones, slides up from the bottom instead of sitting at the top. */
+  sheet?: boolean
   children: ReactNode
 }) {
   return (
     <Dialog.Root open={props.open} onOpenChange={(open) => !open && props.onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="overlay">
+        <Dialog.Overlay className="overlay" data-sheet={props.sheet || undefined}>
           <Dialog.Content className="modal" {...(props.description ? {} : { 'aria-describedby': undefined })}>
             <Dialog.Title className="modal-title">{props.title}</Dialog.Title>
             {props.description && <Dialog.Description className="modal-text">{props.description}</Dialog.Description>}

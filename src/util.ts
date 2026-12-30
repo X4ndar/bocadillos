@@ -39,6 +39,15 @@ export const choicesOf = (line: OrderLine) => ({
   removed: line.removed, extras: line.extras.map((e) => e.id), note: line.note,
 })
 
+/** Moves to a part of the page without filling the Back button with every jump. */
+export const jumpTo = (id: string) => (event: { preventDefault: () => void }) => {
+  const target = document.getElementById(id)
+  if (!target) return
+  event.preventDefault()
+  target.scrollIntoView()
+  target.focus({ preventScroll: true })
+}
+
 /** Works on plain http:// addresses too, where the modern clipboard is switched off. */
 export async function copyText(text: string): Promise<boolean> {
   if (window.isSecureContext && navigator.clipboard) {
@@ -56,6 +65,7 @@ export async function copyText(text: string): Promise<boolean> {
   document.body.append(area)
   const focused = document.activeElement
   area.select()
+  area.setSelectionRange(0, text.length)
   const done = document.execCommand('copy')
   area.remove()
   if (focused instanceof HTMLElement) focused.focus()

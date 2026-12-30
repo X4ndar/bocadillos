@@ -57,7 +57,7 @@ Firewall with Advanced Security", under Inbound Rules.
 ## Each day
 
 1. Colleagues open the link and add items. The first time, the app asks for
-   their name and remembers it for that computer. Amounts are estimates while
+   their name and remembers it for that computer or phone. Amounts are estimates while
    the order is open.
 2. The admin opens **Admin** and chooses **Clôturer la commande**. Nobody can
    order or change anything after that.

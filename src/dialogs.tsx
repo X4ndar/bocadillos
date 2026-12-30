@@ -65,8 +65,8 @@ export function NameDialog(props: {
     <Modal
       open={props.open}
       onClose={close}
-      title={props.welcome ? 'Bienvenue ! Qui utilise cet ordinateur ?' : 'Qui commande ?'}
-      description="Votre nom apparaît sur la commande. Cet ordinateur s’en souviendra."
+      title={props.welcome ? 'Bienvenue ! Qui utilise cet appareil ?' : 'Qui commande ?'}
+      description="Votre nom apparaît sur la commande. Cet appareil s’en souviendra."
     >
       <form
         onSubmit={(event: FormEvent) => {
@@ -159,7 +159,7 @@ export function ItemDialog(props: { state: AppState; send: Send; editing: Editin
   }
 
   return (
-    <Modal open onClose={props.onClose} title={item.name}>
+    <Modal open sheet onClose={props.onClose} title={item.name}>
       <form onSubmit={save}>
         {choices.length > 0 && (
           <fieldset className="removals">
@@ -191,6 +191,7 @@ export function ItemDialog(props: { state: AppState; send: Send; editing: Editin
           <span>Note pour le restaurant (facultatif)</span>
           <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={120} autoComplete="off" />
         </label>
+        {error && <p className="field-error" role="alert">{error}</p>}
         <div className="modal-foot">
           <Stepper qty={qty} name={item.name} onChange={setQty} />
           <div className="modal-actions">
@@ -200,8 +201,9 @@ export function ItemDialog(props: { state: AppState; send: Send; editing: Editin
             </button>
           </div>
         </div>
-        {error && <p className="field-error" role="alert">{error}</p>}
       </form>
+      {/* Last, so that opening the dialog lands on the first choice. */}
+      <button type="button" className="modal-close" aria-label="Fermer sans enregistrer" onClick={props.onClose}>×</button>
     </Modal>
   )
 }
