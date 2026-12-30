@@ -17,7 +17,7 @@ export async function request<T>(method: string, path: string, body?: unknown): 
   try {
     res = await fetch(path, {
       method,
-      ...(method === 'GET' ? {} : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body ?? {}) }),
+      ...(method === 'GET' ? { signal: AbortSignal.timeout(10_000) } : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body ?? {}) }),
     })
   } catch {
     throw new RequestError({
@@ -30,63 +30,78 @@ export async function request<T>(method: string, path: string, body?: unknown): 
   return answer as T
 }
 
-/** Longest silence before the connection is considered lost; the server speaks every 15 s. */
+/** Longest silence before the stream is considered dead; the server speaks every 15 s. */
 const SILENCE_MS = 40_000
 
-/** Calls back whenever the server says something changed, and reconnects by itself. */
-function useLiveUpdates(onChange: () => void): boolean {
+/**
+ * Keeps the page current: refreshes whenever the server says something changed.
+ * Some antivirus web filters and proxies hold that stream back, so until it
+ * really delivers, the page asks every few seconds instead.
+ */
+function useLiveUpdates(refresh: () => Promise<boolean>): boolean {
   const [online, setOnline] = useState(true)
-  const callback = useRef(onChange)
-  callback.current = onChange
 
   useEffect(() => {
     let source: EventSource | null = null
     let heard = Date.now()
+    let delivering = false
+    let asking = false
 
+    const ask = async () => {
+      if (asking) return
+      asking = true
+      const answered = await refresh()
+      asking = false
+      setOnline(answered || delivering)
+    }
     const stop = () => {
       source?.close()
       source = null
+      delivering = false
     }
     const start = () => {
       stop()
       heard = Date.now()
       source = new EventSource('/api/events')
-      source.onopen = () => {
+      const hear = () => {
         heard = Date.now()
+        delivering = true
         setOnline(true)
-        callback.current()
       }
+      source.onopen = () => void refresh()
       source.onerror = () => {
-        setOnline(false)
+        delivering = false
         // A refused reconnection ends the stream for good, so open a new one later.
         if (source?.readyState === EventSource.CLOSED) stop()
+        void ask()
       }
-      source.addEventListener('ping', () => (heard = Date.now()))
+      source.addEventListener('ping', hear)
       source.addEventListener('change', () => {
-        heard = Date.now()
-        callback.current()
+        hear()
+        void refresh()
       })
     }
     // Hidden tabs disconnect: browsers allow only a few streams per site.
-    const onVisibility = () => (document.hidden ? stop() : start())
+    const onVisibility = () => {
+      if (document.hidden) return stop()
+      start()
+      void ask()
+    }
     const watch = setInterval(() => {
       if (document.hidden) return
-      if (!source) start()
-      else if (Date.now() - heard > SILENCE_MS) {
-        setOnline(false)
-        start()
-      }
+      if (!source || Date.now() - heard > SILENCE_MS) start()
+      if (!delivering) void ask()
     }, 3000)
 
     if (!document.hidden) start()
-    else callback.current()
+    void ask()
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
       stop()
       clearInterval(watch)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [])
+  }, [refresh])
 
   return online
 }
@@ -110,15 +125,17 @@ export function useAppState() {
     return next
   }, [])
 
-  const refresh = useCallback(() => {
-    track(() => request<AppState>('GET', '/api/state')).catch(() => {})
-  }, [track])
+  /** Tells whether the server answered. */
+  const refresh = useCallback(
+    () => track(() => request<AppState>('GET', '/api/state')).then(() => true, () => false),
+    [track],
+  )
   const send: Send = useCallback(
     async (method, path, body) => {
       try {
         return await track(() => request<AppState>(method, path, body))
       } catch (error) {
-        refresh()
+        void refresh()
         throw error
       }
     },

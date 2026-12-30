@@ -147,6 +147,8 @@ test('open pages are told when something changes', async () => {
   await sara.order('Soda')
   await changed
   stream.destroy()
+  // Said at once, so a page knows whether the stream gets through to it.
+  assert.match(events.join(''), /^retry: 2000\n\nevent: ping\n/)
 })
 
 test('nothing gets in after the close, even at the same moment', async () => {

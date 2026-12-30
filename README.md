@@ -20,6 +20,12 @@ is rebuilt.
 
 ### If colleagues cannot open the link
 
+First check that they are on the same network as this computer. Run `ipconfig`
+on both: the IPv4 addresses should start with the same three numbers, for
+example `172.16.60`. A computer on Wi-Fi may be on a different network from one
+on a cable. If this computer joins several networks, `start.cmd` lists a link
+for each.
+
 Windows blocks incoming connections by default. Open PowerShell **as
 administrator** on the computer running the app and run:
 

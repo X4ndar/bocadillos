@@ -187,7 +187,8 @@ export function createApp({ dbPath, distDir, hostname, now = () => new Date() }:
 
   function openStream(res: ServerResponse): void {
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' })
-    res.write('retry: 2000\n\n')
+    // The first ping shows the page that the stream gets through.
+    res.write('retry: 2000\n\nevent: ping\ndata: 1\n\n')
     listeners.add(res)
     res.on('close', () => listeners.delete(res))
   }
