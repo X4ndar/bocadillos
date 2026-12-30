@@ -1,0 +1,27 @@
+# Orders, colleagues' names and the admin code: never publish
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Installed packages and the built page (start.cmd rebuilds both)
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Logs
+*.log
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
