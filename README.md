@@ -7,8 +7,30 @@ per person.
 ## Install it on an office computer
 
 One computer in the office runs the app, and everyone else only opens a link.
-Choose one that stays on during ordering hours. It needs
-[Node.js](https://nodejs.org) 24 or newer and [Git](https://git-scm.com).
+
+### Requirements
+
+On the computer that runs the app:
+
+- **Windows 10 or 11**, on and signed in during ordering hours. Locked is fine.
+- **[Node.js](https://nodejs.org) 24 or newer.** To see the installed version,
+  run `node --version`.
+- **[Git](https://git-scm.com)**, to download the app and update it with
+  `update.cmd`. Without it, use **Code**, then **Download ZIP** on GitHub.
+- **Internet** for the first start and for updates. Ordering itself only uses
+  the office network.
+- **Administrator rights** once, to open the firewall and, if they are missing,
+  to install Node.js and Git.
+- **Port 3000** not used by another program.
+- **An office network** that colleagues' devices can reach. See
+  [Several networks](#several-networks).
+
+For everyone else: a phone or computer on the office network with an up-to-date
+browser. There is nothing to install.
+
+Docker and a separate database are not needed.
+
+### Steps
 
 1. Get the app. In PowerShell:
 
